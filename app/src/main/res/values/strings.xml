@@ -3,4 +3,14 @@
     <string name="default_admin_passcode_warning">WARNING: Change admin passcode from default</string>
     <string name="default_admin_passcode_not_allowed">1234 is not allowed as the admin passcode. Choose a different four-digit passcode.</string>
     <string name="database_unavailable">Database unavailable. Check-in and check-out are paused. Open Settings, enter the admin passcode, and correct DATABASE_PATH in Application settings.</string>
+    <string name="kiosk_setup_title">Kiosk setup (app pinning) documentation</string>
+    <string name="kiosk_setup_steps">1. In Android Settings, find App pinning, Screen pinning, or Pin windows and turn it on. This might be found under \"more Security and Privacy\" settings. Enable the option to require a PIN, pattern, or password when unpinning, if offered.\n\n2. Return to the PSNI Sign-In home screen, then tap the Recents button (recently used apps) on the tablet’s navigation bar. Tap the app icon above the PSNI Sign-in preview and choose Pin. On Android 8.1 and earlier, look for the pin icon on the preview.\n\n3. To unpin, hold Back and Recents with three-button navigation, hold Back and Home with two-button navigation, or swipe up and hold with gesture navigation. Unlock the tablet if prompted.</string>
+    <string name="kiosk_open_settings">Open Android security settings</string>
+    <string name="kiosk_guides">Android App Pinning documentation</string>
+    <string name="kiosk_guide_android_navigation">Pin and unpin by navigation type (Google)</string>
+    <string name="kiosk_guide_samsung">Samsung Galaxy tablets (Samsung)</string>
+    <string name="kiosk_guide_managed">Managed kiosk mode (Android Enterprise)</string>
+    <string name="kiosk_settings_unavailable">Open Android Settings manually and search for App pinning, Screen pinning, or Pin windows.</string>
+    <string name="kiosk_browser_unavailable">Could not open the guide. Use the steps above.</string>
+    <string name="kiosk_unpin_first">Unpin PSNI Sign-In before opening Android Settings or an online guide.</string>
 </resources>

@@ -154,6 +154,43 @@
                 <EditText android:id="@+id/timestampPatternInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="text" />
                 <Button android:id="@+id/saveApplicationButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="Save Application Settings" android:textAllCaps="false" />
                 <TextView android:id="@+id/applicationMessageText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center" android:textSize="18sp" android:textStyle="bold" android:visibility="gone" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="50dp"
+                    android:accessibilityHeading="true"
+                    android:text="@string/kiosk_setup_title"
+                    android:textSize="20sp"
+                    android:layout_marginStart="50px"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/kiosk_setup_steps"
+                    android:textSize="16sp" />
+                <Button
+                    android:id="@+id/openKioskSettingsButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/kiosk_open_settings"
+                    android:textAllCaps="false" />
+                <Button
+                    android:id="@+id/kioskGuidesButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/kiosk_guides"
+                    android:textAllCaps="false" />
+                <TextView
+                    android:id="@+id/kioskMessageText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:textSize="16sp"
+                    android:visibility="gone" />
             </LinearLayout>
         </ScrollView>
 
@@ -180,15 +217,41 @@
                     <EditText android:id="@+id/adminPasscodeInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginBottom="20dp" android:enabled="false" android:inputType="numberPassword" android:maxLength="4" />
                     <Button android:id="@+id/changePasscodeButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Change" android:textAllCaps="false" />
                 </LinearLayout>
-                <CheckBox android:id="@+id/slackNotificationsEnabledInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="SLACK_NOTIFICATIONS_ENABLED" android:textSize="20sp" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Send notifications to" android:textSize="18sp" android:textStyle="bold" android:labelFor="@id/slackNotificationTargetInput" />
-                <Spinner android:id="@+id/slackNotificationTargetInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Slack user group" android:textSize="18sp" android:textStyle="bold" android:labelFor="@id/slackUserGroupInput" />
-                <EditText android:id="@+id/slackUserGroupInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Group ID or @handle" android:inputType="text" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="SLACK_CHANNEL" android:textSize="18sp" android:textStyle="bold" />
-                <EditText android:id="@+id/slackChannelInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Channel name or ID" android:inputType="text" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="SLACK_BOT_TOKEN" android:textSize="18sp" android:textStyle="bold" />
-                <EditText android:id="@+id/slackBotTokenInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPassword" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Notification provider" android:textSize="18sp" android:textStyle="bold" android:labelFor="@id/notificationProviderInput" />
+                <Spinner android:id="@+id/notificationProviderInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" />
+                <LinearLayout android:id="@+id/slackSettings" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                    <CheckBox android:id="@+id/slackNotificationsEnabledInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Enable Slack notifications" android:textSize="20sp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Send notifications to" android:textSize="18sp" android:textStyle="bold" android:labelFor="@id/slackNotificationTargetInput" />
+                    <Spinner android:id="@+id/slackNotificationTargetInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Slack user group" android:textSize="18sp" android:textStyle="bold" android:labelFor="@id/slackUserGroupInput" />
+                    <EditText android:id="@+id/slackUserGroupInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Group ID or @handle" android:inputType="text" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Slack channel" android:textSize="18sp" android:textStyle="bold" android:labelFor="@id/slackChannelInput" />
+                    <EditText android:id="@+id/slackChannelInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Channel name or ID" android:inputType="text" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Slack bot token" android:textSize="18sp" android:textStyle="bold" android:labelFor="@id/slackBotTokenInput" />
+                    <EditText android:id="@+id/slackBotTokenInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPassword" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/teamsSettings" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <CheckBox android:id="@+id/teamsNotificationsEnabledInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Enable Teams notifications" android:textSize="20sp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Send notifications to" android:textSize="18sp" android:textStyle="bold" android:labelFor="@id/teamsNotificationTargetInput" />
+                    <Spinner android:id="@+id/teamsNotificationTargetInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Host team ID" android:textSize="18sp" android:textStyle="bold" android:labelFor="@id/teamsHostTeamInput" />
+                    <EditText android:id="@+id/teamsHostTeamInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Required for individual notifications" android:inputType="textNoSuggestions" android:singleLine="true" />
+                    <LinearLayout android:id="@+id/teamsChannelSettings" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Channel team ID" android:textSize="18sp" android:textStyle="bold" android:labelFor="@id/teamsChannelTeamInput" />
+                        <EditText android:id="@+id/teamsChannelTeamInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textNoSuggestions" android:singleLine="true" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Channel ID" android:textSize="18sp" android:textStyle="bold" android:labelFor="@id/teamsChannelInput" />
+                        <EditText android:id="@+id/teamsChannelInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="19:…@thread.tacv2" android:inputType="textNoSuggestions" android:singleLine="true" />
+                    </LinearLayout>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Microsoft Entra directory (tenant) ID" android:textSize="18sp" android:textStyle="bold" android:labelFor="@id/teamsTenantInput" />
+                    <EditText android:id="@+id/teamsTenantInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textNoSuggestions" android:singleLine="true" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Microsoft Entra application (client) ID" android:textSize="18sp" android:textStyle="bold" android:labelFor="@id/teamsClientInput" />
+                    <EditText android:id="@+id/teamsClientInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textNoSuggestions" android:singleLine="true" />
+                    <TextView android:id="@+id/teamsAccountStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:accessibilityLiveRegion="polite" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                        <Button android:id="@+id/connectTeamsButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Connect Teams" android:textAllCaps="false" />
+                        <Button android:id="@+id/disconnectTeamsButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Disconnect" android:textAllCaps="false" />
+                    </LinearLayout>
+                </LinearLayout>
                 <Button android:id="@+id/saveAdminButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="Save Admin Settings" android:textAllCaps="false" />
                 <TextView android:id="@+id/adminMessageText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center" android:textSize="18sp" android:textStyle="bold" android:visibility="gone" />
             </LinearLayout>

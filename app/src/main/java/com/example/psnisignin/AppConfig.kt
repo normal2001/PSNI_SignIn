@@ -2,6 +2,7 @@ package com.example.psnisignin
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.net.Uri
 
 /**
  * Central place for every setting that a site administrator is expected to change.
@@ -113,8 +114,28 @@ object AppConfig {
         get() = stringValue("SLACK_USER_GROUP", BuildConfig.SLACK_USER_GROUP).trim()
 
     val SLACK_NOTIFICATION_TARGET: String
-        get() = if (stringValue("SLACK_NOTIFICATION_TARGET", BuildConfig.SLACK_NOTIFICATION_TARGET)
-                .equals("Individuals", ignoreCase = true)) "Individuals" else "Channel"
+        get() = notificationTarget("SLACK_NOTIFICATION_TARGET", BuildConfig.SLACK_NOTIFICATION_TARGET)
+
+    val notificationProvider: NotificationProvider
+        get() = if (stringValue("NOTIFICATION_PROVIDER", BuildConfig.NOTIFICATION_PROVIDER).trim().equals("Teams", ignoreCase = true)) {
+            NotificationProvider.TEAMS
+        } else NotificationProvider.SLACK
+
+    val teamsSettings: TeamsSettings
+        get() = TeamsSettings(
+            booleanValue("TEAMS_NOTIFICATIONS_ENABLED", BuildConfig.TEAMS_NOTIFICATIONS_ENABLED),
+            notificationTarget("TEAMS_NOTIFICATION_TARGET", BuildConfig.TEAMS_NOTIFICATION_TARGET),
+            TeamsConnection(
+                stringValue("TEAMS_TENANT_ID", BuildConfig.TEAMS_TENANT_ID).trim().lowercase(),
+                stringValue("TEAMS_CLIENT_ID", BuildConfig.TEAMS_CLIENT_ID).trim().lowercase()
+            ),
+            stringValue("TEAMS_HOST_TEAM_ID", BuildConfig.TEAMS_HOST_TEAM_ID).trim().lowercase(),
+            stringValue("TEAMS_CHANNEL_TEAM_ID", BuildConfig.TEAMS_CHANNEL_TEAM_ID).trim().lowercase(),
+            stringValue("TEAMS_CHANNEL_ID", Uri.decode(BuildConfig.TEAMS_CHANNEL_ID.trim())).trim()
+        )
+
+    private fun notificationTarget(key: String, defaultValue: String): String =
+        if (stringValue(key, defaultValue).trim().equals("Individuals", ignoreCase = true)) "Individuals" else "Channel"
 
     /** Save the Slack-related admin settings as one preference transaction. */
     fun saveAdmin(
@@ -130,6 +151,20 @@ object AppConfig {
             ?.putString("SLACK_BOT_TOKEN", slackBotToken)
             ?.putString("SLACK_USER_GROUP", slackUserGroup)
             ?.putString("SLACK_NOTIFICATION_TARGET", slackNotificationTarget)
+            ?.putString("NOTIFICATION_PROVIDER", "Slack")
+            ?.apply()
+    }
+
+    fun saveTeamsSettings(settings: TeamsSettings) {
+        preferences?.edit()
+            ?.putBoolean("TEAMS_NOTIFICATIONS_ENABLED", settings.enabled)
+            ?.putString("TEAMS_NOTIFICATION_TARGET", settings.target)
+            ?.putString("TEAMS_TENANT_ID", settings.connection.tenantId)
+            ?.putString("TEAMS_CLIENT_ID", settings.connection.clientId)
+            ?.putString("TEAMS_HOST_TEAM_ID", settings.hostTeamId)
+            ?.putString("TEAMS_CHANNEL_TEAM_ID", settings.channelTeamId)
+            ?.putString("TEAMS_CHANNEL_ID", settings.channelId)
+            ?.putString("NOTIFICATION_PROVIDER", "Teams")
             ?.apply()
     }
 

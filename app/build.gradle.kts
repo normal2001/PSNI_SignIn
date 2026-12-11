@@ -14,10 +14,17 @@ val stringDefaults = linkedMapOf(
     "SMB_PASSWORD" to "",
     "SMB_DOMAIN" to "",
     "ADMIN_PASSCODE" to "1234",
+    "NOTIFICATION_PROVIDER" to "Slack",
     "SLACK_CHANNEL" to "",
     "SLACK_USER_GROUP" to "",
     "SLACK_NOTIFICATION_TARGET" to "Channel",
     "SLACK_BOT_TOKEN" to "",
+    "TEAMS_NOTIFICATION_TARGET" to "Channel",
+    "TEAMS_TENANT_ID" to "",
+    "TEAMS_CLIENT_ID" to "",
+    "TEAMS_HOST_TEAM_ID" to "",
+    "TEAMS_CHANNEL_TEAM_ID" to "",
+    "TEAMS_CHANNEL_ID" to "",
     "DATABASE_PATH" to "psni_sign_in.db",
     "AUDIT_LOG_PATH" to "psni_sign_in_audit.txt",
     "ERROR_LOG_PATH" to "psni_sign_in_error.txt",
@@ -27,6 +34,7 @@ val stringDefaults = linkedMapOf(
 val booleanDefaults = linkedMapOf(
     "SMB_EXPORT_ENABLED" to false,
     "SLACK_NOTIFICATIONS_ENABLED" to false,
+    "TEAMS_NOTIFICATIONS_ENABLED" to false,
     "useMockData" to false
 )
 

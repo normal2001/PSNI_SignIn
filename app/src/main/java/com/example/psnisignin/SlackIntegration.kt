@@ -6,7 +6,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.security.MessageDigest
-import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.Executors
 
 /** Slack Web API functions used for best-effort visitor notifications. */
@@ -14,7 +13,6 @@ object SlackIntegration {
     private const val API_BASE = "https://slack.com/api/"
     private val executor = Executors.newSingleThreadExecutor()
     private val cacheExecutor = Executors.newSingleThreadExecutor()
-    val cacheListeners = CopyOnWriteArraySet<() -> Unit>()
 
     fun cacheScope(token: String = AppConfig.SLACK_BOT_TOKEN, group: String = AppConfig.SLACK_USER_GROUP): String =
         MessageDigest.getInstance("SHA-256").digest("$token\n$group".toByteArray(Charsets.UTF_8))
@@ -43,12 +41,12 @@ object SlackIntegration {
                         val name = profile?.optString("display_name")?.trim().orEmpty()
                             .ifBlank { profile?.optString("real_name")?.trim().orEmpty() }
                             .ifBlank { user.optString("name").trim() }.ifBlank { id }
-                        SlackRecipient(id, name)
+                        NotificationRecipient(id, name)
                     }
                 }
-                database.replaceSlackUsers(scope, users)
+                database.replaceRecipients(scope, users)
                 logger.audit("slack-cache-refreshed", "users=${users.size}")
-                cacheListeners.forEach { it() }
+                NotificationIntegration.cacheListeners.forEach { it() }
             } catch (e: Exception) {
                 logger.error("SLACK_CACHE_REFRESH_FAILED", "Could not refresh Slack users; previous cache retained", e)
             }
@@ -66,7 +64,7 @@ object SlackIntegration {
         lastName: String,
         signInDateTime: String,
         reason: String?,
-        recipient: SlackRecipient,
+        recipient: NotificationRecipient,
         logger: AppLogger
     ) {
         if (!AppConfig.SLACK_NOTIFICATIONS_ENABLED) {
@@ -82,11 +80,7 @@ object SlackIntegration {
         }
         executor.execute {
             try {
-                val message = buildString {
-                    append("Visitor $firstName $lastName signed in at $signInDateTime.")
-                    if (!reason.isNullOrBlank()) append(" Reason: $reason.")
-                    append(" Visiting: ${recipient.displayName}.")
-                }
+                val message = visitorNotification(firstName, lastName, signInDateTime, reason, recipient)
                 logger.audit("slack-notification-attempt", "target=$target")
                 val destination = if (target == "Individuals") {
                     post("conversations.open", JSONObject().put("users", requireNotNull(recipient.userId)), token)

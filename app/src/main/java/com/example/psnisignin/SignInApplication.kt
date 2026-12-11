@@ -10,6 +10,8 @@ class SignInApplication : Application() {
         private set
     lateinit var csvExporter: CsvExporter
         private set
+    internal lateinit var notifications: NotificationIntegration
+        private set
 
     val databaseAvailable: Boolean
         get() = this::database.isInitialized
@@ -25,6 +27,7 @@ class SignInApplication : Application() {
         super.onCreate()
         AppConfig.initialize(this)
         logger = AppLogger(this)
+        notifications = NotificationIntegration(this)
         validateConfiguration()
         initializeDatabase()
     }
@@ -40,7 +43,7 @@ class SignInApplication : Application() {
         }
         database = opened
         csvExporter = CsvExporter(database, logger)
-        SlackIntegration.refreshUsersAsync(database, logger)
+        notifications.refreshUsersAsync(database, logger)
         return true
     }
 
@@ -57,6 +60,15 @@ class SignInApplication : Application() {
         }
         if (AppConfig.SMB_EXPORT_ENABLED && (AppConfig.SMB_USERNAME == "CHANGE_ME" || AppConfig.SMB_PASSWORD == "CHANGE_ME")) {
             logger.error("CONFIG_WARNING", "Replace the default SMB username/password in AppConfig before production use")
+        }
+        if (AppConfig.notificationProvider == NotificationProvider.TEAMS) {
+            val settings = AppConfig.teamsSettings
+            val problem = settings.validationError()
+            if (problem != null) logger.error("CONFIG_WARNING", problem)
+            if (settings.enabled && notifications.teams.account.identity(settings.connection) == null) {
+                logger.error("CONFIG_WARNING", "Connect a Microsoft Teams account in Admin Settings.")
+            }
+            return
         }
         if (AppConfig.SLACK_NOTIFICATIONS_ENABLED &&
             AppConfig.SLACK_BOT_TOKEN.isBlank()

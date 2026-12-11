@@ -1,7 +1,7 @@
 package com.example.psnisignin
 
 /** A cached recipient; a null ID represents the always-available Other option. */
-data class SlackRecipient(val userId: String?, val displayName: String) {
+data class NotificationRecipient(val userId: String?, val displayName: String, val isGuest: Boolean = false) {
     override fun toString(): String = displayName
 }
 

@@ -52,25 +52,24 @@ class SignInActivity : BaseHomeActivity() {
     override fun onResume() {
         super.onResume()
         if (!this::visitingSpinner.isInitialized) return
-        SlackIntegration.cacheListeners.add(cacheUpdated)
+        NotificationIntegration.cacheListeners.add(cacheUpdated)
         populateRecipients()
     }
 
     override fun onPause() {
-        SlackIntegration.cacheListeners.remove(cacheUpdated)
+        NotificationIntegration.cacheListeners.remove(cacheUpdated)
         super.onPause()
     }
 
     private fun populateRecipients() {
-        val selectedId = (visitingSpinner.selectedItem as? SlackRecipient)?.userId
+        val selectedId = (visitingSpinner.selectedItem as? NotificationRecipient)?.userId
         val cached = try {
-            if (AppConfig.SLACK_NOTIFICATIONS_ENABLED && AppConfig.SLACK_USER_GROUP.isNotBlank())
-                app.database.cachedSlackUsers(SlackIntegration.cacheScope()) else emptyList()
+            app.notifications.cachedRecipients(app.database)
         } catch (e: Exception) {
-            app.logger.error("SLACK_CACHE_READ_FAILED", "Could not read cached recipients", e)
+            app.logger.error("NOTIFICATION_CACHE_READ_FAILED", "Could not read cached recipients", e)
             emptyList()
         }
-        val recipients = cached + SlackRecipient(null, "Other")
+        val recipients = cached + NotificationRecipient(null, "Other")
         visitingSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, recipients).apply {
             setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         }
@@ -102,10 +101,10 @@ class SignInActivity : BaseHomeActivity() {
 
             val signInDateTime = TimeUtils.nowTimestamp()
             val visitReason = reason.ifBlank { null }
-            val recipient = visitingSpinner.selectedItem as SlackRecipient
+            val recipient = visitingSpinner.selectedItem as NotificationRecipient
             app.database.insertSignIn(firstName, lastName, signInDateTime, visitReason, recipient.displayName)
             app.csvExporter.exportCurrentYearAsync()
-            SlackIntegration.notifySuccessfulSignInAsync(
+            app.notifications.notifySuccessfulSignInAsync(
                 firstName,
                 lastName,
                 signInDateTime,

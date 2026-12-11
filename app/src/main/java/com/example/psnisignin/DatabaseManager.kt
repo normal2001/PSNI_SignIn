@@ -18,10 +18,12 @@ class DatabaseManager(context: Context, private val logger: AppLogger) {
         db = SQLiteDatabase.openOrCreateDatabase(databaseFile, null)
         try {
             createTableIfNeeded()
-            // Keep legacy cache tables intact; this cache is scoped to the configured token and group.
+            // Keep the existing name so Slack cache entries survive an app upgrade.
             db.execSQL("""CREATE TABLE IF NOT EXISTS slack_group_user_cache (
                 cache_scope TEXT NOT NULL, user_id TEXT NOT NULL, display_name TEXT NOT NULL,
+                is_guest INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY (cache_scope, user_id))""")
+            addColumnIfMissing("is_guest", "INTEGER NOT NULL DEFAULT 0", "slack_group_user_cache")
         } catch (e: Exception) {
             db.close()
             throw e
@@ -59,9 +61,9 @@ class DatabaseManager(context: Context, private val logger: AppLogger) {
         }
     }
 
-    /** Add one nullable column when opening a database created by an earlier app version. */
-    private fun addColumnIfMissing(columnName: String, definition: String) {
-        val exists = db.rawQuery("PRAGMA table_info(sign_in_records)", null).use { cursor ->
+    /** Add a column when opening a database created by an earlier app version. */
+    private fun addColumnIfMissing(columnName: String, definition: String, table: String = "sign_in_records") {
+        val exists = db.rawQuery("PRAGMA table_info($table)", null).use { cursor ->
             val nameIndex = cursor.getColumnIndexOrThrow("name")
             var found = false
             while (cursor.moveToNext()) {
@@ -72,7 +74,7 @@ class DatabaseManager(context: Context, private val logger: AppLogger) {
             }
             found
         }
-        if (!exists) db.execSQL("ALTER TABLE sign_in_records ADD COLUMN $columnName $definition")
+        if (!exists) db.execSQL("ALTER TABLE $table ADD COLUMN $columnName $definition")
     }
 
     /**
@@ -281,17 +283,19 @@ class DatabaseManager(context: Context, private val logger: AppLogger) {
 
     /** Read the configured group's cached users in display-name order. */
     @Synchronized
-    fun cachedSlackUsers(scope: String): List<SlackRecipient> {
-        val users = mutableListOf<SlackRecipient>()
-        db.rawQuery("SELECT user_id, display_name FROM slack_group_user_cache WHERE cache_scope = ? ORDER BY display_name COLLATE NOCASE, user_id", arrayOf(scope)).use { cursor ->
-            while (cursor.moveToNext()) users += SlackRecipient(cursor.getString(0), cursor.getString(1))
+    fun cachedRecipients(scope: String): List<NotificationRecipient> {
+        val users = mutableListOf<NotificationRecipient>()
+        db.rawQuery("SELECT user_id, display_name, is_guest FROM slack_group_user_cache WHERE cache_scope = ? ORDER BY display_name COLLATE NOCASE, user_id", arrayOf(scope)).use { cursor ->
+            while (cursor.moveToNext()) {
+                users += NotificationRecipient(cursor.getString(0), cursor.getString(1), cursor.getInt(2) != 0)
+            }
         }
         return users
     }
 
     /** Replace only after every lookup succeeds; rollback preserves the previous cache. */
     @Synchronized
-    fun replaceSlackUsers(scope: String, users: List<SlackRecipient>) {
+    fun replaceRecipients(scope: String, users: List<NotificationRecipient>) {
         db.beginTransaction()
         try {
             db.delete("slack_group_user_cache", "cache_scope = ?", arrayOf(scope))
@@ -300,6 +304,7 @@ class DatabaseManager(context: Context, private val logger: AppLogger) {
                     put("cache_scope", scope)
                     put("user_id", requireNotNull(user.userId))
                     put("display_name", user.displayName)
+                    put("is_guest", user.isGuest)
                 })
             }
             db.setTransactionSuccessful()

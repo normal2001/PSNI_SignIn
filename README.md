@@ -12,6 +12,35 @@ The debug build signed installer package is usually named `app-debug.apk`.
 3. Since the package is not coming from Google Play Store, you may need to select "Allow from this source" in the Download Manager settings.
 4. Additional pop-up warnings may need to be accepted to allow installation from untrusted sources.
 
+## Kiosk setup on Android tablets
+
+In PSNI Sign-In, open the settings gear, enter the admin passcode, and go to
+**Application → Kiosk setup (app pinning)**. **Open Android security settings**
+opens the tablet’s Security screen, or the main Settings screen if needed.
+**Android App Pinning documentation** opens the selected guide in a browser.
+
+1. In Android Settings, search for **App pinning**, **Screen pinning**, or
+   **Pin windows** and turn it on. Enable the option to require the tablet’s PIN,
+   pattern, or password when unpinning, if offered.
+2. Return to the PSNI Sign-In home screen and open **Recents** (Overview).
+   On most tablets, tap the app icon above the preview and select **Pin**.
+   On Android 8.1 and earlier, look for the pin icon on the app preview.
+3. To unpin, hold **Back + Recents** with three-button navigation, hold
+   **Back + Home** with two-button navigation, or swipe up and hold with gesture
+   navigation. Enter the tablet’s unlock credential if prompted.
+   [Google’s pin and unpin steps](https://support.google.com/android/answer/9455138?hl=en)
+
+| Android version or tablet | Where to look in Settings | Guide |
+| --- | --- | --- |
+| Android 6–9 | **Security** or **Security & location** → **Screen pinning**. Some versions put it under **Advanced**. | [Motorola Android 6–9](https://en-emea.support.motorola.com/app/answers/detail/a_id/143264/~/screen-pinning) |
+| Android 10–12 | **Security** → **Advanced** (if shown) → **App pinning** or **Screen pinning**. | [Motorola Android 10–12](https://en-us.support.motorola.com/app/answers/detail/a_id/157221/~/screen-pinning/) |
+| Android 13 and newer | **Security & privacy** → **More security settings** → **App pinning**. Menu names vary by tablet. | [Motorola Android 13+](https://en-us.support.motorola.com/app/answers/detail/a_id/157221/~/screen-pinning/) |
+| Samsung Galaxy tablets | **Security and privacy** → **More security settings** → **Allow apps to be pinned**. | [Samsung Galaxy instructions](https://www.samsung.com/us/support/answer/ANS10004865/) |
+
+The APK requires Android 8.0 or newer. The Android 6–7 instructions describe
+the tablet feature. For a centrally managed kiosk, use an Android Enterprise
+device policy controller to configure lock task mode. [Android Enterprise lock task mode](https://developer.android.com/work/dpc/dedicated-devices/lock-task-mode)
+
 ## CSV exports to SMB fileshare (optional)
 
 SMB requirements:
@@ -48,9 +77,52 @@ edits rebuild it with all six columns. Empty exports contain just their respecti
 The page reports whether the export succeeded or failed. Existing timestamped exports
 are not rewritten.
 
-## Slack notifications (optional)
+## Visitor notifications (optional)
 
-### Slack requirements:
+On the **Admin** tab, choose **Slack** or **Microsoft Teams** under
+**Notification provider**, then save to make that provider active. Each provider's
+saved settings are retained when you switch. Existing installations start with Slack selected.
+
+### Microsoft Teams setup
+
+1. In the Microsoft Entra admin center, create a
+   single-tenant app registration. Copy the **Directory (tenant) ID** and
+   **Application (client) ID** for use in a later step. Under **Authentication**, enable **Allow public
+   client flows** for device-code sign-in. This setup needs no client secret or
+   redirect URI. [Entra admin center](https://entra.microsoft.com/) · [Device-code flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code)
+2. Under **API permissions**, add these **delegated** Microsoft Graph permissions:
+   `User.Read`, `TeamMember.Read.All`, `ChannelMessage.Send`, `Chat.Create`, and
+   `ChatMessage.Send`. Grant tenant admin consent as required. The tablet requests
+   `offline_access` to keep the account connected between restarts.
+3. On the tablet, select **Microsoft Teams**, enter both Entra IDs, and choose
+   **Connect Teams**. Open the displayed Microsoft sign-in page and enter the
+   code. Use the work account that should appear as the sender. The  account 
+   needs access to the host team and permission to post in the destination
+   channel or chat with the recipients. The tenant's Conditional Access policy
+   must allow device-code sign-in. [Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-authentication-flows)
+4. Choose a delivery mode (Channel or Individual), check **Enable Teams notifications**,
+   and click **Save**.
+
+| Delivery mode   | Fields                                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Channel**     | **Channel team ID** and **Channel ID**. Add a **Host team ID** to also show its members in the visitor form.      |
+| **Individuals** | **Host team ID**. Teams sends a one-to-one chat message to the selected host. Selecting **Other** skips delivery. |
+
+For a standard channel, copy its link in Teams. Paste the identifier
+after `/channel/` into **Channel ID** and the `groupId` query parameter into
+**Channel team ID**. Use that same team ID for **Host team ID** if that team
+contains the hosts. The host directory uses team members in the connected tenant
+and excludes the sending account.
+
+The tablet refreshes the host list at startup and when Admin Settings are saved.
+If a refresh fails, the tablet keeps the last cached list. Notifications run in
+the background after the visitor record is saved, and delivery failures are
+recorded in the error log. If Microsoft requires a fresh sign-in, use **Reconnect
+Teams** in Admin Settings.
+
+### Slack setup
+
+#### Slack requirements
 
 -   Slack app/bot and token with specific OAuth scoped permissions
 -   Slack user group for displaying members in the app and sending
@@ -58,7 +130,7 @@ are not rewritten.
 -   Slack channel for sending a broadcast notification instead of
     individual
 
-### Create a new Slack app:
+#### Create a new Slack app
 
 1.  https://api.slack.com/apps/, click on "Create New App", then choose
     "Starter App"
@@ -71,7 +143,7 @@ are not rewritten.
 6.  Copy/save the token for later usage inside of the PNSI_Sign_in
     application settings.
 
-### Update bot token permissions:
+#### Update bot token permissions
 
 -   https://api.slack.com/apps, click the new app name to manage the
     app/bot
@@ -84,7 +156,7 @@ are not rewritten.
     -   `chat:write` - used for both channel and individual messages
     -   `im:write` - used for Individual user notification delivery
 
-### Create a Slack user group:
+#### Create a Slack user group
 
 1.  https://slack.com/admin/user_groups, click on "Edit User Groups" and
     then "Create a new group"
@@ -114,10 +186,10 @@ written to the error log and never roll back a successful local sign-in.
 
 Notification attempts, successes, and skips are recorded in the audit log.
 
-### Offline Slack verification
+### Offline notification verification
 
 The emulator checks use isolated test settings and intercept all HTTPS calls with fake
-Slack responses. They cover cache rollback and scope isolation, failed and empty refreshes,
+Slack and Microsoft Graph responses. They cover cache rollback and scope isolation, failed and empty refreshes,
 disabled notifications, Other, channel delivery, individual delivery, and saved settings.
 They also verify visiting-column migrations, saved host preservation, both CSV formats,
 CSV escaping, and empty exports.
@@ -131,7 +203,7 @@ adb shell am instrument -w com.example.psnisignin.test/com.example.psnisignin.Sl
 ```
 
 The runner prints `PASS` or `FAIL` with details. It does not run the normal application
-startup integrations or send live Slack messages.
+startup integrations or send live Slack or Teams messages.
 
 ## Audit logging
 
@@ -216,7 +288,9 @@ filename opens or creates that database; it does not migrate the old database. B
 Set `SLACK_NOTIFICATION_TARGET=Channel` (default) or `Individuals`, and set
 `SLACK_USER_GROUP` to a group ID or @handle. Both can also be saved in the Admin tab.
 Channel delivery requires a channel; individual delivery requires a user group.
-Both require a bot token when enabled.
+Both require a bot token when enabled. To prefill Teams for debug builds, see the
+`TEAMS_*` fields in `AppConfig_test.example.properties` and set
+`NOTIFICATION_PROVIDER=Teams`. Connect a Microsoft account from Admin Settings.
 
 ### Android local-path behavior
 
@@ -255,7 +329,7 @@ SQLite table: `sign_in_records`
 
 The app adds a nullable `visiting` column to databases that lack it, preserving existing
 records. Older databases that already have this column retain their historical values.
-Host names remain as recorded even if Slack names change later. Admin edits and sign-out
+Host names remain as recorded even if names change in Slack or Teams. Admin edits and sign-out
 preserve the saved host. The legacy Slack cache table is left intact; the scoped cache
 uses a separate table to avoid assumptions about legacy cache schemas.
 
